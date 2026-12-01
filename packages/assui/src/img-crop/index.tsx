@@ -2,6 +2,7 @@ import * as React from 'react';
 import Modal from 'antd/lib/modal';
 import Slider from 'antd/lib/slider';
 import type { CropperProps } from 'react-easy-crop';
+import drawSizedCrop from './drawSizedCrop';
 import EasyCrop from './EasyCrop';
 import getCroppedImg from './getCroppedImg';
 import './style/index.less';
@@ -196,33 +197,38 @@ const ImgCrop = (props: ImgCropProps) => {
     const canvas = document.createElement('canvas');
     const ctx = canvas.getContext('2d') as CanvasRenderingContext2D;
 
-    // create a max canvas to cover the source image after rotated
-    const maxLen = Math.sqrt(naturalWidth ** 2 + naturalHeight ** 2);
-    canvas.width = maxLen;
-    canvas.height = maxLen;
+    const crop = cropPixelsRef.current as Area;
+    if (zipImg) {
+      drawSizedCrop(ctx, naturalImg, crop, zipImg, hasRotate ? rotateVal : 0, fillColor);
+    } else {
+      // create a max canvas to cover the source image after rotated
+      const maxLen = Math.sqrt(naturalWidth ** 2 + naturalHeight ** 2);
+      canvas.width = maxLen;
+      canvas.height = maxLen;
 
-    // rotate the image
-    if (hasRotate && rotateVal > 0 && rotateVal < 360) {
-      const halfMax = maxLen / 2;
-      ctx?.translate(halfMax, halfMax);
-      ctx?.rotate((rotateVal * Math.PI) / 180);
-      ctx?.translate(-halfMax, -halfMax);
+      // rotate the image
+      if (hasRotate && rotateVal > 0 && rotateVal < 360) {
+        const halfMax = maxLen / 2;
+        ctx?.translate(halfMax, halfMax);
+        ctx?.rotate((rotateVal * Math.PI) / 180);
+        ctx?.translate(-halfMax, -halfMax);
+      }
+
+      ctx.fillStyle = fillColor;
+      ctx?.fillRect(0, 0, canvas.width, canvas.height);
+
+      // draw the source image in the center of the max canvas
+      const left = (maxLen - naturalWidth) / 2;
+      const top = (maxLen - naturalHeight) / 2;
+      ctx?.drawImage(naturalImg, left, top);
+
+      // shrink the max canvas to the crop area size, then align two center points
+      const maxImgData = ctx?.getImageData(0, 0, maxLen, maxLen);
+      const { width, height, x, y } = crop;
+      canvas.width = width;
+      canvas.height = height;
+      ctx.putImageData(maxImgData, Math.round(-left - x), Math.round(-top - y));
     }
-
-    ctx.fillStyle = fillColor;
-    ctx?.fillRect(0, 0, canvas.width, canvas.height);
-
-    // draw the source image in the center of the max canvas
-    const left = (maxLen - naturalWidth) / 2;
-    const top = (maxLen - naturalHeight) / 2;
-    ctx?.drawImage(naturalImg, left, top);
-
-    // shrink the max canvas to the crop area size, then align two center points
-    const maxImgData = ctx?.getImageData(0, 0, maxLen, maxLen);
-    const { width, height, x, y } = cropPixelsRef.current as Area;
-    canvas.width = width;
-    canvas.height = height;
-    ctx.putImageData(maxImgData, Math.round(-left - x), Math.round(-top - y));
 
     // get the new image
     const { type, name, uid } = fileRef.current as RcFile;
@@ -234,15 +240,6 @@ const ImgCrop = (props: ImgCropProps) => {
         }
         let newFile = new File([blob], name, { type }) as RcFile;
 
-        if (zipImg) {
-          const url = window.URL || window.webkitURL;
-          const imgUrl = url.createObjectURL(newFile);
-          const { fileObj } = (await getCroppedImg(imgUrl, zipImg, name, type)) as {
-            url: string;
-            fileObj: RcFile;
-          };
-          newFile = fileObj;
-        }
         newFile.uid = uid;
         if (typeof beforeUploadRef.current !== 'function') {
           return resolveRef.current(newFile);
@@ -277,7 +274,7 @@ const ImgCrop = (props: ImgCropProps) => {
       type,
       quality,
     );
-  }, [hasRotate, onClose, quality, rotateVal]);
+  }, [MEDIA_CLASS, fillColor, hasRotate, onClose, quality, rotateVal, zipImg]);
 
   const renderComponent = (titleOfModal: string) => (
     <>
