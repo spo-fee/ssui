@@ -24,6 +24,7 @@ export interface CascadingDateSelectProps {
   className?: string;
   style?: CSSProperties;
   onBlur?: SelectProps<number>['onBlur'];
+  suffixIcon?: SelectProps['suffixIcon'];
 }
 
 const CascadingDateSelect = ({
@@ -37,6 +38,7 @@ const CascadingDateSelect = ({
   className,
   style,
   onBlur,
+  suffixIcon,
 }: CascadingDateSelectProps) => {
   const [searchValues, setSearchValues] = useState<Record<DatePart, string>>({
     year: '',
@@ -86,6 +88,7 @@ const CascadingDateSelect = ({
             notFoundContent={notFoundContent}
             onChange={handleSelectChange(key)}
             onBlur={onBlur}
+            suffixIcon={suffixIcon}
           />
         );
       })}
