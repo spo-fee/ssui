@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
   "branch": "dev",
-  "baseSha": "114ab9c951cdbb358e64aa6990da1276e02caa8f",
+  "baseSha": "d98ed39dec9fe451305f5dbaf2f6783156439e85",
   "tag": "latest",
   "packages": [
     {
       "name": "assui",
       "path": "packages/assui",
-      "oldVersion": "3.3.39",
-      "version": "3.3.40"
+      "oldVersion": "3.3.40",
+      "version": "3.3.41"
     }
   ]
 }
