@@ -12,9 +12,10 @@ export interface TAreaProps extends Omit<TextAreaProps, 'onChange'> {
   onChange?: (value: string, e: React.ChangeEvent<HTMLTextAreaElement>) => void;
 }
 
-const TextArea = ({ value, onChange, formatter, ...restProps }: TAreaProps) => {
+const TextArea = (props: TAreaProps) => {
+  const { value = '', onChange, formatter, ...restProps } = props;
   const [textValue, setTextValue] = React.useState('');
-  const isControl = value !== undefined;
+  const isControl = 'value' in props;
   const resultValue = isControl ? value : textValue;
 
   const handleChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
