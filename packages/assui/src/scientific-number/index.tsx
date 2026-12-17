@@ -13,8 +13,8 @@ export interface ScientificNumberProps {
   options?: OptionsConfig;
   /** 不传时仅科学计数法启用提示；true 全部开启，false 全部关闭。 */
   tooltip?: boolean;
-  /** 浮层配置；内容和触发节点由组件提供。 */
-  tooltipProps?: Omit<TooltipProps, 'title' | 'overlay' | 'children'>;
+  /** 浮层配置；title 未传时显示完整数值，触发节点由组件提供。 */
+  tooltipProps?: Omit<TooltipProps, 'overlay' | 'children'>;
 }
 
 const ScientificNumber = ({
@@ -29,8 +29,10 @@ const ScientificNumber = ({
   const textNode = <span tabIndex={focusable ? 0 : undefined}>{result.text}</span>;
 
   if (showTooltip) {
+    const title =
+      tooltipProps?.title === undefined ? result.getFullText() : tooltipProps.title;
     return (
-      <Tooltip {...tooltipProps} title={result.getFullText()} overlay={undefined}>
+      <Tooltip {...tooltipProps} title={title} overlay={undefined}>
         {textNode}
       </Tooltip>
     );
