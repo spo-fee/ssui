@@ -18,12 +18,24 @@ type RoundingModeConfig =
   | 'halfEven'
   | 'halfCeil'
   | 'halfFloor';
+
+export interface ScientificOptions {
+  /** 绝对值小于此阈值时使用科学计数法；未配置时不判断下限。 */
+  min?: number | string;
+  /** 绝对值大于此阈值时使用科学计数法；未配置时不判断上限。 */
+  max?: number | string;
+  /** e 前的固定小数位数，默认 2，独立于普通小数精度。 */
+  fractionDigits?: number;
+}
+
 export interface OptionsConfig {
   useGrouping?: boolean;
   usePlus?: boolean;
   roundingMode?: RoundingModeConfig;
   minFractionDigits?: number;
   maxFractionDigits?: number;
+  /** 按舍入前的绝对值切换科学计数法，0 保持普通格式。 */
+  scientific?: ScientificOptions;
   /** 字符串用于默认空值占位；回调接收原始值，返回字符串时占位，undefined 时正常格式化。 */
   emptyValue?: string | ((value: Value) => string | undefined);
   /** 展示前缀，不参与计算；命中空值占位时不展示。 */
@@ -40,7 +52,7 @@ interface DefaultOptionsConfig extends OptionsConfig {
   maxFractionDigits: number;
 }
 
-type Value = BigNumber.Value | null | undefined;
+export type Value = BigNumber.Value | null | undefined;
 
 const defaultOptions: DefaultOptionsConfig = {
   useGrouping: false,
@@ -88,14 +100,29 @@ const formatDisplayValue = (
   return shouldIsolate ? isolateLtrText(displayValue) : displayValue;
 };
 
-const formatNumber = (value: Value, options?: OptionsConfig): string => {
+/** 共用一次判空与数值解析，完整文本按需生成且不受展示精度限制。 */
+export const formatNumberDetails = (value: Value, options?: OptionsConfig) => {
   const emptyValue = resolveEmptyValue(value, options?.emptyValue);
   if (emptyValue !== undefined) {
-    return formatDisplayValue(emptyValue, { isolateLtr: options?.isolateLtr });
+    const text = formatDisplayValue(emptyValue, { isolateLtr: options?.isolateLtr });
+    return {
+      text,
+      isScientific: false,
+      getFullText: () => {
+        return text;
+      },
+    };
   }
 
   const val = checkValue(value);
-  const { useGrouping, minFractionDigits, maxFractionDigits, usePlus, roundingMode } = {
+  const {
+    useGrouping,
+    minFractionDigits,
+    maxFractionDigits,
+    usePlus,
+    roundingMode,
+    scientific,
+  } = {
     ...defaultOptions,
     ...options,
   };
@@ -118,20 +145,37 @@ const formatNumber = (value: Value, options?: OptionsConfig): string => {
   }
 
   const numberObj = new BigNumber(val);
+  const absoluteValue = numberObj.abs();
+  const isScientific =
+    !!scientific &&
+    numberObj.isFinite() &&
+    !numberObj.isZero() &&
+    ((scientific.min !== undefined && absoluteValue.lt(scientific.min)) ||
+      (scientific.max !== undefined && absoluteValue.gt(scientific.max)));
+  const formatValue = isScientific
+    ? numberObj.toExponential(
+        scientific.fractionDigits ?? 2,
+        roundingModeMap[roundingMode],
+      )
+    : numberObj[formatMethod](resultFractionDigits, roundingModeMap[roundingMode]);
+  const withPlus = usePlus && (isScientific ? numberObj.gt(0) : +val > 0);
+  const displayOptions = { ...options, isNumeric: numberObj.isFinite() };
 
-  const formatValue = numberObj[formatMethod](
-    resultFractionDigits,
-    roundingModeMap[roundingMode],
-  );
+  return {
+    text: formatDisplayValue(`${withPlus ? '+' : ''}${formatValue}`, displayOptions),
+    isScientific,
+    getFullText: () => {
+      const fullValue = numberObj[formatMethod]();
+      return formatDisplayValue(
+        `${usePlus && numberObj.gt(0) ? '+' : ''}${fullValue}`,
+        displayOptions,
+      );
+    },
+  };
+};
 
-  if (+val > 0 && usePlus) {
-    return formatDisplayValue(`+${formatValue}`, {
-      ...options,
-      isNumeric: numberObj.isFinite(),
-    });
-  }
-
-  return formatDisplayValue(formatValue, { ...options, isNumeric: numberObj.isFinite() });
+const formatNumber = (value: Value, options?: OptionsConfig): string => {
+  return formatNumberDetails(value, options).text;
 };
 
 export interface FormatFixedFractionOptions
