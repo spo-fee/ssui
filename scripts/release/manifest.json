@@ -1,14 +1,20 @@
 {
   "schemaVersion": 1,
   "branch": "dev",
-  "baseSha": "d98ed39dec9fe451305f5dbaf2f6783156439e85",
+  "baseSha": "10e08283377b6659e6629a14a7a3db4de9ded050",
   "tag": "latest",
   "packages": [
     {
+      "name": "aa-utils",
+      "path": "packages/aa-utils",
+      "oldVersion": "2.1.40",
+      "version": "2.1.41"
+    },
+    {
       "name": "assui",
       "path": "packages/assui",
-      "oldVersion": "3.3.40",
-      "version": "3.3.41"
+      "oldVersion": "3.3.41",
+      "version": "3.3.42"
     }
   ]
 }
