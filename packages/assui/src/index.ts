@@ -93,6 +93,8 @@ export { default as RcTransitionGroup } from './rc-transition-group';
 export { default as Resizable } from './resizable';
 export type { RichTextEditorProps } from './rich-text-editor';
 export { default as RichTextEditor } from './rich-text-editor';
+export type { ScientificNumberProps } from './scientific-number';
+export { default as ScientificNumber } from './scientific-number';
 export type { SignaturePadProps } from './signature-pad';
 export { default as SignaturePad } from './signature-pad';
 export type { SingleImgUploadProps } from './single-img-upload';

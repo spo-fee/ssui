@@ -90,6 +90,7 @@ const = {
 | usePlus | 正数添加正号 `+`，可与展示前缀 prefix 组合 | `boolean` | false |
 | minFractionDigits | 保留小数位数的最小数目 | `number` | 2 |
 | maxFractionDigits | 保留的小数位数的最大数目 | `number` | 2 |
+| scientific | 科学计数法阈值与尾数精度，见下方配置；未配置阈值时保持普通展示 | `ScientificOptions` | 未配置 |
 | roundingMode | 舍入的方式 |`up \| down \| ceil \| floor \| halfUp \| halfDown \| halfEven \| halfCeil \| halfFloor` | halfUp |
 | emptyValue | 字符串用于 null、undefined、空字符串的占位，0 不视为空值；函数接收原始值，返回字符串（含空串）时占位，返回 undefined 时正常格式化 | `string \| ((value: Value) => string \| undefined)` | 未配置，沿用原规则 |
 | prefix | 展示前缀，空值占位时不展示 | `string` | 空字符串 |
@@ -97,6 +98,45 @@ const = {
 | isolateLtr | 不传时自动隔离带正负号或非空后缀（含 %）的数值，纯无符号数字和占位不隔离；false 关闭；true 隔离全部非空结果 | `boolean` | 自动判断 |
 
 > roundingMode说明： 默认值 `halfUp`是四舍五入，其他值：`down`总是向下舍去， `up`总是向上入，其他值可以看bignumber.js api
+
+### 1.6. 科学计数法
+
+通过 `scientific` 单独设置上下限。使用舍入前数值的绝对值比较，小于 min 或大于 max 时展示 e 形式；等于阈值、0、负零沿用普通展示。上下限可分别配置，未配置的一侧不参与判断。
+
+| 配置项 | 说明 | 类型 | 默认值 |
+| --- | --- | --- | --- |
+| scientific.min | 科学计数法下限 | number \| string | 未配置 |
+| scientific.max | 科学计数法上限 | number \| string | 未配置 |
+| scientific.fractionDigits | e 前固定小数位，独立于普通小数精度，支持 0 | number | 2 |
+
+尾数沿用 `roundingMode` 舍入，不足补零。科学计数法正文不做千分位分组；前后缀、正号、空值占位和 LTR 继续使用原配置。未启用科学计数法时，已有格式化输出不变。
+
+```ts
+numberUtils.formatNumber('0.000012345', { scientific: { min: '0.01' } }); // '1.23e-5'
+numberUtils.formatNumber('100000000', { scientific: { max: '1000000', fractionDigits: 3 } }); // '1.000e+8'
+numberUtils.formatFixedFraction('12.5', { fractionDigits: 8, scientific: { min: 0.01 } }); // '12.50000000'
+numberUtils.formatFixedFraction('0.001', { fractionDigits: 8, scientific: { min: 0.01, fractionDigits: 2 } }); // '1.00e-3'
+numberUtils.formatPercent('0.000001', { scientific: { min: 0.01 }, isolateLtr: false }); // '1.00e-4%'
+```
+
+`formatFixedFraction` 的外层 `fractionDigits` 控制普通小数位，内层 `scientific.fractionDigits` 控制科学计数法尾数。`formatPercent` 沿用共用配置，按乘以 100 后、舍入前的数值判断阈值，百分号由 `useUnit` 控制。
+
+<code hideActions='["CSB", "EXTERNAL"]' src="./demo/ScientificDemo.tsx"></code>
+
+### 1.7. 正文与完整文本
+
+需要同时展示正文与完整数值时，可使用命名导出 `formatNumberDetails`：
+
+```ts
+import { formatNumberDetails } from 'aa-utils/es/numberUtils';
+
+const result = formatNumberDetails('0.000012345', { scientific: { min: 0.01 } });
+result.text; // '1.23e-5'
+result.isScientific; // true
+result.getFullText(); // '0.000012345'
+```
+
+`text` 是格式化正文；`isScientific` 表示本次实际采用科学计数法；`getFullText()` 按需生成完整十进制，保留千分位、正号、前后缀及 LTR 配置。三者共用一次判空，读取完整文本不会再次调用 `emptyValue`；命中占位时完整文本与正文一致。现有三个格式化方法仍只返回字符串。
 
 ## 2. formatFixedFraction(固定小数位)
 
