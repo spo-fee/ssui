@@ -84,6 +84,79 @@ it('自动模式悬停显示原始完整十进制，离开后隐藏', () => {
   expect(screen.queryByRole('tooltip')).toBeNull();
 });
 
+it.each([
+  { title: <strong>自定义节点</strong>, expected: '自定义节点' },
+  {
+    title: () => {
+      return <span>函数内容</span>;
+    },
+    expected: '函数内容',
+  },
+  { title: 0, expected: '0' },
+])('使用原生 title 内容：$expected', ({ title, expected }) => {
+  const { container } = render(
+    <ScientificNumber
+      value="0.000012345"
+      options={{ scientific }}
+      tooltipProps={{ ...tooltipProps, title }}
+    />,
+  );
+  expect(container.textContent).toBe('1.23e-5');
+  hover(container.firstElementChild!);
+  expect(screen.getByRole('tooltip').textContent).toBe(expected);
+});
+
+it.each([null, '', false])('显式空标题遵循 Tooltip 原生行为：%s', (title) => {
+  const { container } = render(
+    <ScientificNumber
+      value="0.000012345"
+      options={{ scientific }}
+      tooltipProps={{ ...tooltipProps, title }}
+    />,
+  );
+  hover(container.firstElementChild!);
+  expect(screen.queryByRole('tooltip')).toBeNull();
+});
+
+it('标题更新为 undefined 时恢复完整数值', () => {
+  const { container, rerender } = render(
+    <ScientificNumber
+      value="0.000012345"
+      options={{ scientific }}
+      tooltipProps={{ ...tooltipProps, title: '自定义内容' }}
+    />,
+  );
+  hover(container.firstElementChild!);
+  expect(screen.getByRole('tooltip').textContent).toBe('自定义内容');
+  rerender(
+    <ScientificNumber
+      value="0.000012345"
+      options={{ scientific }}
+      tooltipProps={{ ...tooltipProps, title: undefined }}
+    />,
+  );
+  expect(screen.getByRole('tooltip').textContent).toBe('0.000012345');
+});
+
+it.each<ScientificNumberProps>([
+  { value: '12.345' },
+  { value: '0.000012345', tooltip: false },
+])('自定义标题不会绕过 Tooltip 开关：%j', (props) => {
+  const title = jest.fn(() => {
+    return '自定义内容';
+  });
+  const { container } = render(
+    <ScientificNumber
+      options={{ scientific }}
+      {...props}
+      tooltipProps={{ ...tooltipProps, title, open: true }}
+    />,
+  );
+  hover(container.firstElementChild!);
+  expect(screen.queryByRole('tooltip')).toBeNull();
+  expect(title).not.toHaveBeenCalled();
+});
+
 it.each(['12.345', null])('普通数值和占位在自动模式下不挂载提示：%s', (value) => {
   const { container } = render(
     <ScientificNumber
@@ -228,7 +301,7 @@ it.each(['-', '', undefined])(
   },
 );
 
-it('透传触发方式、位置和样式，组件持有提示内容及触发节点', () => {
+it('透传自定义标题、触发方式、位置和样式，组件持有触发节点', () => {
   const extraProps = {
     ...tooltipProps,
     trigger: 'click' as const,
@@ -255,7 +328,7 @@ it('透传触发方式、位置和样式，组件持有提示内容及触发节�
     jest.runOnlyPendingTimers();
   });
   const tip = screen.getByRole('tooltip');
-  expect(tip.textContent).toBe('0.000012345');
+  expect(tip.textContent).toBe('替换标题');
   expect(tip.style.color).toBe('red');
   expect(tip.closest('.scientific-tooltip')).not.toBeNull();
 });
