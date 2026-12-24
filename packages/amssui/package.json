@@ -1,6 +1,6 @@
 {
   "name": "amssui",
-  "version": "2.0.91",
+  "version": "2.0.92",
   "description": "react ui library",
   "author": "jason <usochen@gmail.com>",
   "main": "./lib/index.js",
@@ -34,7 +34,7 @@
     "README.md"
   ],
   "dependencies": {
-    "a-icons": "^1.2.90",
+    "a-icons": "^1.2.91",
     "ahooks": "^3.9.5",
     "react-vant": "^3.3.5"
   },
