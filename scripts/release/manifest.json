@@ -1,26 +1,26 @@
 {
   "schemaVersion": 1,
   "branch": "dev",
-  "baseSha": "6a2e36a4666148202647a385b037cdbe06e804c0",
+  "baseSha": "5b220bb9e69f7ffcae03b6d65a1e51833fb111ae",
   "tag": "latest",
   "packages": [
     {
       "name": "a-icons",
       "path": "packages/a-icons",
-      "oldVersion": "1.2.90",
-      "version": "1.2.91"
+      "oldVersion": "1.2.91",
+      "version": "1.2.92"
     },
     {
       "name": "amssui",
       "path": "packages/amssui",
-      "oldVersion": "2.0.91",
-      "version": "2.0.92"
+      "oldVersion": "2.0.92",
+      "version": "2.0.93"
     },
     {
       "name": "assui",
       "path": "packages/assui",
-      "oldVersion": "3.3.44",
-      "version": "3.3.45"
+      "oldVersion": "3.3.45",
+      "version": "3.3.46"
     }
   ]
 }
