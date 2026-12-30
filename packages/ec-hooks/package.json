@@ -1,0 +1,93 @@
+{
+  "name": "ec-hooks",
+  "version": "1.0.0",
+  "description": "React hooks and typed URL query adapters",
+  "author": "Reed-Tang <Reed.tang@spotec.net>",
+  "repository": "https://github.com/spo-fee/ssui",
+  "homepage": "https://github.com/spo-fee/ssui",
+  "license": "MIT",
+  "main": "./lib/index.js",
+  "module": "./es/index.js",
+  "types": "./lib/index.d.ts",
+  "scripts": {
+    "build": "node ../../node_modules/gulp/bin/gulp.js",
+    "typecheck": "node ../../node_modules/typescript/bin/tsc -p tsconfig.check.json",
+    "test": "node ../../node_modules/jest/bin/jest.js --config ../../jest.config.js --runInBand --coverage=false packages/ec-hooks/__tests__",
+    "test:exports": "yarn build && node --test tests/exports.test.mjs"
+  },
+  "directories": {
+    "lib": "lib",
+    "test": "__tests__"
+  },
+  "peerDependencies": {
+    "react": "^18.0.0",
+    "react-router-dom": "^6.3.0",
+    "next": "^14.2.35",
+    "react-dom": "^18.0.0"
+  },
+  "devDependencies": {
+    "next": "14.2.35",
+    "react-router-dom": "6.3.0"
+  },
+  "private": true,
+  "dependencies": {
+    "tslib": "^2.6.2"
+  },
+  "peerDependenciesMeta": {
+    "next": {
+      "optional": true
+    },
+    "react-router-dom": {
+      "optional": true
+    }
+  },
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./es/index.d.ts",
+        "default": "./es/index.js"
+      },
+      "require": {
+        "types": "./lib/index.d.ts",
+        "default": "./lib/index.js"
+      },
+      "module": "./es/index.js",
+      "default": "./lib/index.js"
+    },
+    "./next": {
+      "import": {
+        "types": "./es/next.d.ts",
+        "default": "./es/next.js"
+      },
+      "require": {
+        "types": "./lib/next.d.ts",
+        "default": "./lib/next.js"
+      },
+      "module": "./es/next.js",
+      "default": "./lib/next.js"
+    },
+    "./react-router": {
+      "import": {
+        "types": "./es/react-router.d.ts",
+        "default": "./es/react-router.js"
+      },
+      "require": {
+        "types": "./lib/react-router.d.ts",
+        "default": "./lib/react-router.js"
+      },
+      "module": "./es/react-router.js",
+      "default": "./lib/react-router.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "typesVersions": {
+    "*": {
+      "next": [
+        "lib/next.d.ts"
+      ],
+      "react-router": [
+        "lib/react-router.d.ts"
+      ]
+    }
+  }
+}

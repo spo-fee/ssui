@@ -2,6 +2,7 @@
   "packages": [
     "packages/a-base-icon",
     "packages/a-icons",
+    "packages/ec-hooks",
     "packages/aa-utils",
     "packages/amssui",
     "packages/assui",

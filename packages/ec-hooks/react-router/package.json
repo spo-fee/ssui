@@ -1,0 +1,5 @@
+{
+  "main": "../lib/react-router.js",
+  "module": "../es/react-router.js",
+  "types": "../lib/react-router.d.ts"
+}

@@ -22,12 +22,14 @@ export default defineConfig({
     atomDirs: [
       { type: 'assui', dir: 'packages/assui/src' },
       { type: 'a-icons', dir: 'packages/a-icons' },
+      { type: 'hooks', dir: 'packages/ec-hooks/src' },
       { type: 'utils', dir: 'packages/aa-utils/src' },
       { type: 'ec-common', dir: 'packages/ec-common/src/consts' },
       { type: 'amssui', dir: 'packages/amssui/src' },
     ],
   },
   alias: {
+    'ec-hooks': resolve(__dirname, 'packages/ec-hooks/src'),
     'aa-utils': resolve(__dirname, 'packages/aa-utils'),
     'assui': resolve(__dirname, 'packages/assui'),
     'a-icons': resolve(__dirname, 'packages/a-icons'),
