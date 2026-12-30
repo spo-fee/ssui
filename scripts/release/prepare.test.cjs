@@ -4,6 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const os = require('node:os');
 const { run } = require('./runtime.cjs');
+const { PACKAGES } = require('./policy.cjs');
 const { prepareRelease, localPreflight } = require('./prepare.cjs');
 function fixture(t) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ssui-git-')); t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
@@ -11,7 +12,7 @@ function fixture(t) {
   run('git', ['init', '--bare', remote]); run('git', ['init', '-b', 'dev', root]);
   const git = args => run('git', args, { cwd: root });
   git(['config', 'user.email', 'test@example.com']); git(['config', 'user.name', 'Release Test']);
-  for (const name of ['a-base-icon','a-icons','aa-utils','amssui','assui','ec-common']) {
+  for (const name of PACKAGES) {
     fs.mkdirSync(path.join(root, `packages/${name}`), { recursive: true });
     fs.writeFileSync(path.join(root, `packages/${name}/package.json`), JSON.stringify({ name, version: '2.1.38' }));
   }

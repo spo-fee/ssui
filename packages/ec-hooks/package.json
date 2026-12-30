@@ -1,23 +1,30 @@
 {
   "name": "ec-hooks",
-  "version": "1.0.0",
+  "version": "0.0.0",
   "description": "React hooks and typed URL query adapters",
   "author": "Reed-Tang <Reed.tang@spotec.net>",
-  "repository": "https://github.com/spo-fee/ssui",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/spo-fee/ssui.git",
+    "directory": "packages/ec-hooks"
+  },
   "homepage": "https://github.com/spo-fee/ssui",
   "license": "MIT",
   "main": "./lib/index.js",
   "module": "./es/index.js",
   "types": "./lib/index.d.ts",
+  "files": [
+    "lib",
+    "es",
+    "react-router/package.json",
+    "package.json",
+    "README.md"
+  ],
   "scripts": {
     "build": "node ../../node_modules/gulp/bin/gulp.js",
     "typecheck": "node ../../node_modules/typescript/bin/tsc -p tsconfig.check.json",
     "test": "node ../../node_modules/jest/bin/jest.js --config ../../jest.config.js --runInBand --coverage=false packages/ec-hooks/__tests__",
     "test:exports": "yarn build && node --test tests/exports.test.mjs"
-  },
-  "directories": {
-    "lib": "lib",
-    "test": "__tests__"
   },
   "peerDependencies": {
     "react": "^18.0.0",
@@ -29,7 +36,6 @@
     "next": "14.2.35",
     "react-router-dom": "6.3.0"
   },
-  "private": true,
   "dependencies": {
     "tslib": "^2.6.2"
   },

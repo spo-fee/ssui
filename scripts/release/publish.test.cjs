@@ -87,8 +87,8 @@ test('冻结产物丢失和危险 publishConfig 均拒绝', async t => {
   const filename=path.join(f.root,'packages/a-icons/package.json');const p=JSON.parse(fs.readFileSync(filename));p.publishConfig={registry:'https://other.example/'};fs.writeFileSync(filename,JSON.stringify(p));
   await assert.rejects(packRelease({...f,context}),/publishConfig/);
 });
-test('六个包上传成功后立即完成，即使 registry 始终不可见也不查询或等待', async t => {
-  const names = ['a-base-icon', 'a-icons', 'ec-common', 'aa-utils', 'amssui', 'assui'];
+test('所有白名单包上传成功后立即完成，即使 registry 始终不可见也不查询或等待', async t => {
+  const names = ['a-base-icon', 'a-icons', 'ec-common', 'aa-utils', 'amssui', 'assui', 'ec-hooks'];
   const f = fixture(t, names); await packRelease({ ...f, context });
   const time = clock(), uploads = [], queries = [];
   const results = await publishRelease({ artifactDir: f.outDir, manifest: f.manifest, context, ...time,
@@ -96,8 +96,8 @@ test('六个包上传成功后立即完成，即使 registry 始终不可见也�
     upload: async (file, entry) => { uploads.push(entry.name); },
   });
   assert.deepEqual(results.map(r => [r.name, r.status]), names.map(name => [name, 'uploaded']));
-  assert.equal(uploads.length, 6);
-  assert.equal(new Set(uploads).size, 6);
+  assert.equal(uploads.length, names.length);
+  assert.equal(new Set(uploads).size, names.length);
   assert.deepEqual(queries, names); // Only the preflight checks, no post-upload polling.
   assert.deepEqual(time.sleeps, []);
 });

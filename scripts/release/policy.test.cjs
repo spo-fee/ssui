@@ -9,7 +9,7 @@ test('授权必须同时覆盖原触发者和重跑者，拒绝错误分支/提�
   for (const patch of [{ triggeringActor: 'outsider' }, { actor: 'outsider' }, { ref: 'refs/heads/main' }, { requestedSha: 'b'.repeat(40) }, { repository: 'other/ssui' }]) assert.throws(() => validateIdentity({ ...context, ...patch }, '["EllaLee-spotec"]'));
   for (const list of ['', '[]', '{}', 'broken']) assert.throws(() => validateIdentity(context, list));
 });
-test('清单只接受六包的唯一合法递增版本和受限路径', () => {
+test('清单只接受白名单中包的唯一合法递增版本和受限路径', () => {
   assert.doesNotThrow(() => validateManifest(manifest()));
   for (const patch of [{ version: '2.1.37' }, { version: '2.1.38' }, { version: 'v2.2.1' }, { path: '../escape' }, { name: 'other' }]) {
     const m = manifest(); Object.assign(m.packages[0], patch); assert.throws(() => validateManifest(m));
