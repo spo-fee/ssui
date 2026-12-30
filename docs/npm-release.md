@@ -7,7 +7,7 @@
 1. 在两个发布分支部署发布脚本和 `.github/workflows/publish.yml`，保留各分支的源码、依赖和版本。GitHub 默认分支也必须包含该工作流。
 2. 创建 GitHub Environment `npm-release`，仅允许两个发布分支，不设置人工审批或等待时间。环境变量 `NPM_PUBLISHERS` 为允许发布的 GitHub 用户名 JSON 数组。
 3. 配置 CODEOWNERS 和分支保护规则。CODEOWNERS 管理发布文件的修改审批；`NPM_PUBLISHERS` 管理发布权限；Bypass list 管理分支规则的豁免权限。
-4. 六个包分别配置 npm Trusted Publisher：`a-base-icon`、`a-icons`、`aa-utils`、`amssui`、`assui`、`ec-common`。
+4. 七个包分别配置 npm Trusted Publisher：`a-base-icon`、`a-icons`、`aa-utils`、`amssui`、`assui`、`ec-common`、`ec-hooks`。
 
    | 字段 | 值 |
    |---|---|
@@ -18,6 +18,12 @@
    | Allowed actions | 允许 `npm publish` |
 
    包的 `repository.url` 应为 `git+https://github.com/spo-fee/ssui.git`。首次发布前完成配置；信任关系过期时需删除重建。
+
+### ec-hooks 首次发布
+
+- `0.0.0` 是仓库中的初始版本。首次正式发版时在 Lerna 中选择递增版本，例如 `1.0.0`。先合入包源码和配置，再由发版脚本创建独立的版本提交，不手工修改发布清单。
+- 首次接入前在 npm 确认包名、所有权及上表所列的 Trusted Publisher 配置。注册表返回 404 仅表示未查到公开包。如果还没有包设置页，先确认首次建包的授权和流程。[npm 暂存发布](https://docs.npmjs.com/creating-and-publishing-unscoped-public-packages/)也可能创建公开占位版本，不能用来试探包名。
+- 在仓库根目录运行 `yarn --cwd packages/ec-hooks test:exports`，再运行 `npm pack --dry-run --ignore-scripts ./packages/ec-hooks` 核对内容。包内要保留 `lib/`、`es/`（包含 `es/package.json`）及 `react-router/package.json`，以支持 Node ESM 和 Umi 依赖扫描。
 
 ## 本地条件
 
@@ -73,7 +79,7 @@ yarn pub
 1. **构建任务**：检出指定提交 → 冻结安装并链接依赖 → 发布脚本测试 → 构建 → 项目测试 → 打包并保存产物。任一步失败即停止，不持有 npm 发布权限。
 2. **发布任务**：检查原触发者和重跑者的权限 → 下载同一次运行的构建产物 → 校验所有包的信息、入口、摘要及同版本冲突 → 按依赖顺序逐包上传，前一个上传成功后才开始下一个。不会重新构建，也不执行发布生命周期脚本。
 
-构建任务使用工作流中固定的 Node、Yarn 和 npm 版本。每次执行全量依赖安装、六个包的构建和项目测试；打包、上传范围由本次发布清单决定。
+构建任务使用工作流中固定的 Node、Yarn 和 npm 版本。每次执行全量依赖安装、七个包的构建和项目测试；打包、上传范围由本次发布清单决定。
 
 两个分支共用发布队列，同一时间仅运行一轮发布。新排队请求可能替换旧的待运行请求，以 Actions 状态为准。发布任务超时限制为 40 分钟。
 

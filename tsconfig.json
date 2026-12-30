@@ -45,6 +45,7 @@
     "tmd-common/**/*"
   ],
   "exclude": [
+    "packages/ec-hooks",
     "node_modules",
     "src/.umi/*",
     "**/demo/**/*",

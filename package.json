@@ -19,7 +19,7 @@
     "lerna": "lerna",
     "test:watch": "jest --watch",
     "test": "jest",
-    "tsc": "tsc --noEmit",
+    "tsc": "tsc -p packages/ec-hooks/tsconfig.check.json && tsc --noEmit",
     "lint": "node buildITools/constFunctionPadding.js && biome check ./packages && stylelint \"packages/**/*.less\"",
     "lint:fix": "node buildITools/constFunctionPadding.js --fix && biome check --write --unsafe ./packages && stylelint --fix \"packages/**/*.less\" --custom-syntax postcss-less",
     "format": "yarn lint:fix",
