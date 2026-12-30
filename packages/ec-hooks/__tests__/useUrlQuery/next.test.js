@@ -32,6 +32,26 @@ beforeEach(() => {
   };
 });
 
+it('only exposes prototype-named fields when they are present in the URL', () => {
+  const fields = { constructor: String, toString: String, ['__proto__']: String };
+  const expectMissing = () => {
+    for (const key of Object.keys(fields)) {
+      expect(result[0][key]).toBeUndefined();
+    }
+  };
+  renderToString(page(undefined, fields));
+  expectMissing();
+  router.isReady = false;
+  const view = render(page(undefined, fields));
+  expectMissing();
+  router.isReady = true;
+  router.asPath = '/rules/7?constructor=a&toString=b&__proto__=c';
+  view.rerender(page(undefined, fields));
+  expect(result[0].constructor).toBe('a');
+  expect(result[0].toString).toBe('b');
+  expect(result[0].__proto__).toBe('c');
+});
+
 it('avoids reading the browser URL during SSR and waits for the router', () => {
   expect(renderToString(page())).toContain('empty');
   router.isReady = false;

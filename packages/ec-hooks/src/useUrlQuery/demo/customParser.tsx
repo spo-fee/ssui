@@ -7,7 +7,7 @@ import { Descriptions } from 'antd';
 
 import { withQueryDemo } from './withQueryDemo';
 
-const Demo = () => {
+function Demo() {
   const [{ id }] = useUrlQuery({
     id: (value) => {
       const n = Number(value);
@@ -21,5 +21,6 @@ const Demo = () => {
       </Descriptions.Item>
     </Descriptions>
   );
-};
+}
+
 export default withQueryDemo(Demo, 'id=123');

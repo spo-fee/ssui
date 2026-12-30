@@ -12,7 +12,7 @@ interface AgentAccountLinkQueryType {
   accountId?: string;
 }
 
-const Demo = () => {
+function Demo() {
   const [urlQuery] = useUrlQuery<AgentAccountLinkQueryType>();
   return (
     <Descriptions column={1}>
@@ -24,5 +24,6 @@ const Demo = () => {
       </Descriptions.Item>
     </Descriptions>
   );
-};
+}
+
 export default withQueryDemo(Demo, 'chainId=007&accountId=1024&source=list');

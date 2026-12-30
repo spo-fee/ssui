@@ -9,7 +9,7 @@ import { withQueryDemo } from './withQueryDemo';
 
 const ruleQuery = { id: Number, active: parseAsEnum(['1', '2', '3']) };
 type RuleUrlQuery = QueryInput<typeof ruleQuery>;
-const Demo = () => {
+function Demo() {
   const [{ id, active }, setQuery] = useUrlQuery(ruleQuery);
   const target: RuleUrlQuery = { id: 7, active: '2' };
   return (
@@ -40,5 +40,6 @@ const Demo = () => {
       </Space>
     </>
   );
-};
+}
+
 export default withQueryDemo(Demo, 'source=list');

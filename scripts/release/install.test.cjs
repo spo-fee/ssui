@@ -7,7 +7,7 @@ test('缺少任何子包锁文件，安装前即失败；安装失败不会继�
  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'ssui-locks-'));
  try{
   let calls=0;assert.throws(()=>installDependencies(dir,()=>{calls++;}),/锁文件/);assert.equal(calls,0);
-  for(const name of ['', ...PACKAGES.map(name => `packages/${name}`)]){fs.mkdirSync(path.join(dir,name),{recursive:true});fs.writeFileSync(path.join(dir,name,'yarn.lock'),'# fixture');}
+  for(const name of ['', ...PACKAGES.map((name) => { return `packages/${name}`; })]){fs.mkdirSync(path.join(dir,name),{recursive:true});fs.writeFileSync(path.join(dir,name,'yarn.lock'),'# fixture');}
   assert.throws(()=>installDependencies(dir,()=>{calls++;throw new Error('frozen lock mismatch');}),/frozen lock mismatch/);assert.equal(calls,1);
  }finally{fs.rmSync(dir,{recursive:true,force:true});}
 });
@@ -15,7 +15,7 @@ test('缺少任何子包锁文件，安装前即失败；安装失败不会继�
 test('根目录与 Lerna 子包安装均优先使用缓存，并保留冻结安装及锁文件检查', t => {
  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ssui-cache-install-'));
  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
- const locks = ['yarn.lock', ...PACKAGES.map(name => `packages/${name}/yarn.lock`)];
+ const locks = ['yarn.lock', ...PACKAGES.map((name) => { return `packages/${name}/yarn.lock`; })];
  for (const file of locks) { fs.mkdirSync(path.dirname(path.join(dir, file)), { recursive: true }); fs.writeFileSync(path.join(dir, file), '# fixture'); }
  const calls = [];
  installDependencies(dir, (command, args, options) => { calls.push({ command, args, options }); return ''; });

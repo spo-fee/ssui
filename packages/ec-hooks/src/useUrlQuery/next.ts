@@ -39,7 +39,7 @@ export function useUrlQuery(
   const pathname = searchIndex < 0 ? path : path.slice(0, searchIndex);
   const search = searchIndex < 0 ? '' : path.slice(searchIndex);
   const query = useMemo(() => {
-    return asPath ? readQuery(config, search) : {};
+    return readQuery(asPath ? config : undefined, search);
   }, [config, search, asPath]);
 
   const setQuery = useCallback(

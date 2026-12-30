@@ -7,7 +7,7 @@ import { Descriptions } from 'antd';
 
 import { withQueryDemo } from './withQueryDemo';
 
-const Demo = () => {
+function Demo() {
   const [{ active: raw }] = useUrlQuery({ active: '1' });
   const [{ active = '1' }] = useUrlQuery({
     active: parseAsEnum(['1', '2', '3']),
@@ -22,5 +22,6 @@ const Demo = () => {
       </Descriptions.Item>
     </Descriptions>
   );
-};
+}
+
 export default withQueryDemo(Demo, '');

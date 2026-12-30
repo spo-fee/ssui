@@ -22,3 +22,5 @@ test
 # Generated package outputs; CI builds these for npm releases.
 /packages/*/lib/
 /packages/*/es/
+
+.tmp_review/

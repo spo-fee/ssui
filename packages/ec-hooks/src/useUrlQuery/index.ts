@@ -7,12 +7,30 @@ import type {
   QueryValue,
 } from './types';
 
+const serializeValue = (value: QueryValue) => {
+  const text = String(value);
+  if (typeof value !== 'number' || !text.includes('e-')) {
+    return text;
+  }
+  // Number 解析器只接受十进制。展开小数的负指数，保留原有效数字。
+  const [mantissa, exponent] = String(Math.abs(value)).split('e-');
+  const zeros = '0'.repeat(Number(exponent) - 1);
+  return `${value < 0 ? '-' : ''}0.${zeros}${mantissa.replace('.', '')}`;
+};
+
 /** 按 URL 中的文本匹配，返回原枚举值及其字面量类型。 */
 export const parseAsEnum = <const T extends readonly (string | number)[]>(values: T) => {
   return (raw: string): T[number] | undefined => {
-    return values.find((item) => {
+    // 优先保留旧链接及字符串枚举的精确匹配。
+    const exact = values.find((item) => {
       return String(item) === raw;
     });
+    return (
+      exact ??
+      values.find((item) => {
+        return typeof item === 'number' && serializeValue(item) === raw;
+      })
+    );
   };
 };
 
@@ -67,7 +85,9 @@ function* entries(search: string) {
 }
 
 const isSchema = (config: QuerySchema | QueryDefaults): config is QuerySchema => {
-  return Object.values(config).some((value) => typeof value === 'function');
+  return Object.values(config).some((value) => {
+    return typeof value === 'function';
+  });
 };
 
 export const readQuery = (config: QuerySchema | QueryDefaults = {}, search: string) => {
@@ -98,7 +118,7 @@ export const updateQuery = (search: string, values: QueryPatch) => {
 
   const append = (key: string, value: QueryValue | undefined) => {
     if (value !== undefined) {
-      parts.push(new URLSearchParams([[key, String(value)]]).toString());
+      parts.push(new URLSearchParams([[key, serializeValue(value)]]).toString());
     }
   };
 

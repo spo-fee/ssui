@@ -12,7 +12,7 @@ const DemoLocation = UNSAFE_LocationContext as Context<ContextType<
   typeof UNSAFE_LocationContext
 > | null>;
 
-const QueryEditor = () => {
+function QueryEditor() {
   const { search, hash } = useLocation();
   const navigate = useNavigate();
   return (
@@ -30,20 +30,21 @@ const QueryEditor = () => {
       <Typography.Text code>{search + hash || '无查询参数'}</Typography.Text>
     </>
   );
-};
+}
 
 export const withQueryDemo = (Demo: ComponentType, initialQuery: string) => {
-  const Example = () => (
-    <DemoLocation.Provider value={null}>
-      <MemoryRouter
-        initialEntries={['/rules' + (initialQuery ? '?' + initialQuery : '')]}
-      >
-        <Space direction="vertical" style={{ width: '100%' }}>
-          <QueryEditor />
-          <Demo />
-        </Space>
-      </MemoryRouter>
-    </DemoLocation.Provider>
-  );
-  return Example;
+  return function Example() {
+    return (
+      <DemoLocation.Provider value={null}>
+        <MemoryRouter
+          initialEntries={['/rules' + (initialQuery ? '?' + initialQuery : '')]}
+        >
+          <Space direction="vertical" style={{ width: '100%' }}>
+            <QueryEditor />
+            <Demo />
+          </Space>
+        </MemoryRouter>
+      </DemoLocation.Provider>
+    );
+  };
 };

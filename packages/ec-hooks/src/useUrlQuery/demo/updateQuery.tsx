@@ -7,7 +7,7 @@ import { Button, Descriptions, Space } from 'antd';
 
 import { withQueryDemo } from './withQueryDemo';
 
-const Demo = () => {
+function Demo() {
   const [{ id, active }, setQuery] = useUrlQuery();
   return (
     <>
@@ -37,5 +37,6 @@ const Demo = () => {
       </Space>
     </>
   );
-};
+}
+
 export default withQueryDemo(Demo, 'id=7&active=1&tag=a&tag=b#detail');

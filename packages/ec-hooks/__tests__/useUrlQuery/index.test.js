@@ -29,7 +29,24 @@ it('distinguishes empty and missing fields from malformed inputs', () => {
   expect(result.state).toBeNull();
 });
 
-it.each(['12abc', 'NaN', 'Infinity', '9007199254740992', ' ', '0x1', '1e3', '.5', '1.'])(
+it.each([1e-7, -1.2345678901234567e-8, Number.MIN_VALUE, 1e-6])(
+  'round-trips %p as a decimal without exponent notation',
+  (value) => {
+    const search = updateQuery('?id=1', { id: value });
+    expect(search).toMatch(/^\?id=-?0\.\d+$/);
+    expect(parseQuery(schema, search).id).toBe(value);
+  },
+);
+
+it('reads both new and previously written small numeric enum values', () => {
+  const fields = { rate: parseAsEnum([1e-7]) };
+  const search = updateQuery('', { rate: 1e-7, text: '1e-7' });
+  expect(search).toBe('?rate=0.0000001&text=1e-7');
+  expect(parseQuery(fields, search).rate).toBe(1e-7);
+  expect(parseQuery(fields, '?rate=1e-7').rate).toBe(1e-7);
+});
+
+it.each(['12abc', 'NaN', 'Infinity', '9007199254740992', ' ', '0x1', '1e3', '1e-7', '.5', '1.'])(
   'rejects invalid number %p',
   (id) => {
     expect(parseQuery(schema, 'id=' + encodeURIComponent(id)).id).toBeNull();

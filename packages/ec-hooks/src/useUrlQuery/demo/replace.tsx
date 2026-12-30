@@ -7,7 +7,7 @@ import { Button, Descriptions, Space } from 'antd';
 import { useNavigate } from 'react-router-dom';
 import { withQueryDemo } from './withQueryDemo';
 
-const Demo = () => {
+function Demo() {
   const [{ id }, pushQuery] = useUrlQuery({ id: Number });
   const [, replaceQuery] = useUrlQuery(undefined, { navigateMode: 'replace' });
   const navigate = useNavigate();
@@ -43,5 +43,6 @@ const Demo = () => {
       </Space>
     </>
   );
-};
+}
+
 export default withQueryDemo(Demo, 'id=7');
