@@ -1,6 +1,6 @@
 {
   "name": "ec-hooks",
-  "version": "0.0.0",
+  "version": "1.0.0",
   "description": "React hooks and typed URL query adapters",
   "author": "Reed-Tang <Reed.tang@spotec.net>",
   "repository": {
@@ -27,10 +27,10 @@
     "test:exports": "yarn build && node --test tests/exports.test.mjs"
   },
   "peerDependencies": {
-    "react": "^18.0.0",
-    "react-router-dom": "^6.3.0",
     "next": "^14.2.35",
-    "react-dom": "^18.0.0"
+    "react": "^18.0.0",
+    "react-dom": "^18.0.0",
+    "react-router-dom": "^6.3.0"
   },
   "devDependencies": {
     "next": "14.2.35",
